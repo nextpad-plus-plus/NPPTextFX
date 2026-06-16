@@ -222,12 +222,24 @@ static std::string joinLines(const std::vector<std::string> &lines, const std::s
     return result;
 }
 
+// The host's plugin config dir (NPPM_GETPLUGINSCONFIGDIR), for the About-dialog
+// logo. Falls back to the macOS app-support base, never a hardcoded dot-folder.
+static NSString *pluginConfigDir() {
+    char buf[1024] = {};
+    nppData._sendMessage(nppData._nppHandle, NPPM_GETPLUGINSCONFIGDIR,
+                         (uintptr_t)sizeof(buf), (intptr_t)buf);
+    if (buf[0] != '\0') return [NSString stringWithUTF8String:buf];
+    return [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
+                NSUserDomainMask, YES).firstObject
+                stringByAppendingPathComponent:@"Nextpad++/plugins/Config"];
+}
+
 static void showAlert(const std::string &title, const std::string &msg) {
     @autoreleasepool {
         NSAlert *alert = [[NSAlert alloc] init];
         alert.messageText = [NSString stringWithUTF8String:title.c_str()];
         alert.informativeText = [NSString stringWithUTF8String:msg.c_str()];
-        alert.icon = [[NSImage alloc] initWithContentsOfFile:[NSHomeDirectory() stringByAppendingPathComponent:@".notepad++/plugins/Config/logo100px.png"]];
+        alert.icon = [[NSImage alloc] initWithContentsOfFile:[pluginConfigDir() stringByAppendingPathComponent:@"logo100px.png"]];
         [alert addButtonWithTitle:@"OK"];
         [alert runModal];
     }

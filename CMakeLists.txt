@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(NPPTextFX2 LANGUAGES CXX OBJCXX)
+project(NPPTextFX2 VERSION 1.0.1 LANGUAGES CXX OBJCXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_OBJCXX_STANDARD 17)
@@ -24,6 +24,8 @@ set_target_properties(NPPTextFX2 PROPERTIES
     PREFIX ""
     SUFFIX ".dylib"
     OUTPUT_NAME "NPPTextFX2")
+# Stamp version into the dylib Mach-O current_version (Plugins Admin reads it).
+target_link_options(NPPTextFX2 PRIVATE "-Wl,-current_version,${PROJECT_VERSION}")
 
-set(PLUGIN_INSTALL_DIR "$ENV{HOME}/.nextpad++/plugins/NPPTextFX2")
+set(PLUGIN_INSTALL_DIR "$ENV{HOME}/Library/Application Support/Nextpad++/plugins/NPPTextFX2")
 install(TARGETS NPPTextFX2 DESTINATION "${PLUGIN_INSTALL_DIR}")
